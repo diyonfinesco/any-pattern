@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { execFileSync } from 'child_process';
+import { execFileSync, spawnSync } from 'child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'fs';
 import { join, resolve } from 'path';
+import { renderScene } from '../src';
 import { shapePatterns } from '../src/anyShape';
 
 // Vitest supplies `require` and `module` itself, so tests on src/ cannot see
@@ -48,5 +49,37 @@ describe('built package', () => {
             `const { renderShape } = require('./index.js'); process.stdout.write(renderShape('heart'));`
         );
         expect(out).toBe(shapePatterns['heart'].join('\n'));
+    });
+
+    function runCli(...args: string[]) {
+        return spawnSync(process.execPath, [join(outDir, 'cli.js'), ...args], {
+            encoding: 'utf8',
+            env: { ...process.env, FORCE_COLOR: '0' },
+        });
+    }
+
+    it('CLI scene prints the animal, banner and message', () => {
+        const result = runCli('scene', 'Penguin', 'My', 'App', '--say', 'Ready!', '--char', '#');
+        expect(result.status).toBe(0);
+        expect(result.stdout).toBe(
+            renderScene('penguin', 'My App', { say: 'Ready!', char: '#' }) + '\n\n'
+        );
+    });
+
+    it('CLI scene shows a message that looks like a flag', () => {
+        for (const say of ['-50% off', '-v', '--help', '-l']) {
+            const result = runCli('scene', 'cat', 'Hi', '--say', say);
+            expect(result.status).toBe(0);
+            expect(result.stdout).toBe(renderScene('cat', 'Hi', { say }) + '\n\n');
+        }
+        expect(runCli('scene', 'cat', 'Hi', '--say').status).toBe(1);
+    });
+
+    it('CLI scene fails on an unknown animal or missing text', () => {
+        for (const args of [['dragon', 'Hi'], ['constructor', 'Hi'], ['cat'], []]) {
+            const result = runCli('scene', ...args);
+            expect(result.status).toBe(1);
+            expect(result.stderr).not.toBe('');
+        }
     });
 });

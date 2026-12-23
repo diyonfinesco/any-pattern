@@ -21,7 +21,7 @@ npx any-pattern shape heart --rainbow
 </p>
 
 ## Highlights
-- **print** helpers (`anyLog`, `anyShape`, `anyAnimal`, `anyMood`) **and pure `render*` functions** that return a string — capture it, write it to a file, or embed it anywhere
+- **print** helpers (`anyLog`, `anyShape`, `anyAnimal`, `anyMood`, `anyScene`) **and pure `render*` functions** that return a string — capture it, write it to a file, or embed it anywhere
 - 🌈 **rainbow** gradient colouring in addition to 16 chalk colours
 - banner font with **letters, numbers, and punctuation** (`! ? . , - + = : ' / ( ) < > * #`)
 - interactive CLI (`npx any-pattern`) with `--list`, `--version`, `--rainbow`, and `random` picks
@@ -90,6 +90,7 @@ npx any-pattern log "v2.0!" --color magentaBright --spacing 1 --scale 2
 npx any-pattern shape heart --rainbow          # 🌈 gradient
 npx any-pattern animal random                  # surprise me
 npx any-pattern mood laughing --color yellowBright
+npx any-pattern scene penguin "HI" --say "Ready!"  # animal + banner + message
 npx any-pattern --version
 npx any-pattern --list shapes                  # works as global flag
 npx any-pattern list animals                   # traditional sub-command
@@ -100,6 +101,7 @@ npx any-pattern list animals                   # traditional sub-command
 - `shape <name|random>` – draw a geometric pattern
 - `animal <name|random>` – print an ASCII critter
 - `mood <name|random>` – show an emoji-style face
+- `scene <animal|random> <text>` – draw an animal next to a banner (options: `--say`, plus all `log` options)
 - `list <shapes|animals|moods|colors>` – inspect what is bundled (also available via `--list`/`-l`)
 
 ### Global flags
@@ -120,6 +122,7 @@ Pass `random` in place of any shape/animal/mood name to pick one at random. Run 
 | `anyShape(shape, color?)` | `void` | Prints a shape + trailing blank line |
 | `anyAnimal(animal, color?)` | `void` | Prints an animal + trailing blank line |
 | `anyMood(mood?, color?)` | `void` | Emoji-style face (not bolded); defaults to `smiley` |
+| `anyScene(animal, text, color?, options?)` | `void` | Animal next to a banner + trailing blank line |
 
 ### Pure render functions (return a string)
 
@@ -129,6 +132,7 @@ Pass `random` in place of any shape/animal/mood name to pick one at random. Run 
 | `renderShape(shape, color?)` | `string` |
 | `renderAnimal(animal, color?)` | `string` |
 | `renderMood(mood?, color?)` | `string` |
+| `renderScene(animal, text, options?, color?)` | `string` |
 
 `render*` functions are side-effect free. Omit the colour for plain text; pass a `ColorOption` to embed ANSI codes. They **throw** on an unknown name.
 
@@ -136,6 +140,9 @@ Pass `random` in place of any shape/animal/mood name to pick one at random. Run 
 - `char` (`string`, default `*`): character used for filled pixels
 - `spacing` (`number`, default `2`): gap between glyphs
 - `scale` (`number`, default `1`): scales glyph width/height uniformly
+
+**`anyScene` / `renderScene` options**: all of the above, plus
+- `say` (`string`): a line of normal text shown under the banner
 
 The font covers `A–Z`, `0–9`, space, and punctuation `! ? . , - + = : ' / ( ) < > * #`. Names are case-insensitive.
 
