@@ -75,6 +75,33 @@ describe('built package', () => {
         expect(runCli('scene', 'cat', 'Hi', '--say').status).toBe(1);
     });
 
+    it('CLI fails on an unknown or missing name', () => {
+        for (const kind of ['shape', 'animal', 'mood']) {
+            for (const args of [['dragonfly'], ['constructor'], []]) {
+                const result = runCli(kind, ...args);
+                expect(result.status).toBe(1);
+                expect(result.stdout).toBe('');
+                expect(result.stderr).not.toBe('');
+            }
+        }
+    });
+
+    it('CLI finds names with spaces, with or without quotes', () => {
+        const expected = shapePatterns['hollow circle'].join('\n') + '\n\n';
+        for (const args of [['hollow circle'], ['Hollow', 'Circle'], ['hollow', 'circle', '--color', 'red']]) {
+            const result = runCli('shape', ...args);
+            expect(result.status).toBe(0);
+            expect(result.stdout).toBe(expected);
+        }
+        expect(runCli('shape', 'random').status).toBe(0);
+    });
+
+    it('CLI ignores extra words after a name', () => {
+        const heart = shapePatterns['heart'].join('\n') + '\n\n';
+        expect(runCli('shape', 'heart', 'red').stdout).toBe(heart);
+        expect(runCli('animal', 'random', 'cat').status).toBe(0);
+    });
+
     it('CLI scene fails on an unknown animal or missing text', () => {
         for (const args of [['dragon', 'Hi'], ['constructor', 'Hi'], ['cat'], []]) {
             const result = runCli('scene', ...args);

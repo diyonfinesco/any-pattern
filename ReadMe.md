@@ -41,9 +41,9 @@ npx any-pattern log "Hello" --color cyan
 
 ## Highlights
 - **print** helpers (`anyLog`, `anyShape`, `anyAnimal`, `anyMood`, `anyScene`) **and pure `render*` functions** that return a string — capture it, write it to a file, or embed it anywhere
-- 🌈 **rainbow** gradient colouring in addition to 16 chalk colours
+- 🌈 **rainbow** gradient colouring in addition to 17 chalk colours
 - banner font with **letters, numbers, and punctuation** (`! ? . , - + = : ' / ( ) < > * #`)
-- interactive CLI (`npx any-pattern`) with `--list`, `--version`, `--rainbow`, and `random` picks
+- CLI (`npx any-pattern`) with `--list`, `--version`, `--rainbow`, and `random` picks
 - works with CommonJS, ESM, and TypeScript projects (strict union types → autocomplete)
 - tree of ASCII assets you can extend or customise
 
@@ -227,9 +227,8 @@ To try the package in another project without publishing:
 
 ```bash
 npm run build
-cd examples/local-test
-npm install ../..     # installs from the local folder
-npm run demo
+cd /path/to/your-project
+npm install /path/to/any-pattern     # installs from the local folder
 ```
 
 ## Contributing
