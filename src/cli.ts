@@ -309,11 +309,11 @@ Options:
 
 Examples:
   any-pattern log "Hello World" --color cyan
-  any-pattern log "v2.0!" --rainbow --scale 2
+  any-pattern log "v2.0" --rainbow --scale 2
   any-pattern shape heart --color redBright
   any-pattern animal random
   any-pattern mood cool --rainbow
-  any-pattern scene penguin "HI" --say "Ready!" --rainbow
+  any-pattern scene penguin "HI" --say "Ready" --rainbow
   any-pattern list shapes`);
 }
 

@@ -6,14 +6,33 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-Ready-blue?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
 
 
+**Welcome screens for your command-line tool.** An animal, a big name and a message, in one command:
+
+```bash
+npx any-pattern scene penguin "HI" --say "Ready" --rainbow
+```
+
+<p align="center">
+  <img width="700" alt="Terminal recording: a rainbow penguin next to the word HI, then a duck next to MY APP" src="https://raw.githubusercontent.com/diyonfinesco/any-pattern/main/assets/scene.gif" />
+</p>
+
+Or use it in your code:
+
+```ts
+import { anyScene } from 'any-pattern';
+
+anyScene('penguin', 'HI', 'rainbow', { say: 'Ready' });
+```
+
 Turn plain terminal output into colourful ASCII art. `any-pattern` ships with banners, shapes, animals, and moods that you can render from code **or** directly from the command line.
 
 A modern, typed take on the `figlet`/`cowsay` niche — with rainbow gradients, shapes, animals, moods, and a pure `render*` API alongside the printing helpers.
 
-**Try it now — no install:**
+**More to try, no install needed:**
 
 ```bash
 npx any-pattern shape heart --rainbow
+npx any-pattern log "Hello" --color cyan
 ```
 
 <p align="center">
@@ -86,11 +105,11 @@ console.log(shapes.length, moods.length);
 ## CLI Usage
 
 ```bash
-npx any-pattern log "v2.0!" --color magentaBright --spacing 1 --scale 2
+npx any-pattern log "v2.0" --color magentaBright --spacing 1 --scale 2
 npx any-pattern shape heart --rainbow          # 🌈 gradient
 npx any-pattern animal random                  # surprise me
 npx any-pattern mood laughing --color yellowBright
-npx any-pattern scene penguin "HI" --say "Ready!"  # animal + banner + message
+npx any-pattern scene penguin "HI" --say "Ready"  # animal + banner + message
 npx any-pattern --version
 npx any-pattern --list shapes                  # works as global flag
 npx any-pattern list animals                   # traditional sub-command
