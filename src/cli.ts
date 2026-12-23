@@ -3,17 +3,19 @@ import {
     anyShape,
     anyAnimal,
     anyMood,
+    anyScene,
     shapes,
     animals,
     moods,
     type ColorOption,
+    type LogOptions,
     type Shape,
     type Animal,
     type Mood,
 } from './index';
 import { COLORS, isColorOption } from './colors';
 
-type Command = 'log' | 'shape' | 'animal' | 'mood' | 'list';
+type Command = 'log' | 'shape' | 'animal' | 'mood' | 'scene' | 'list';
 
 interface FlagResult {
     found: boolean;
@@ -22,6 +24,9 @@ interface FlagResult {
 
 function main(): void {
     const args = process.argv.slice(2);
+
+    // Taken out first, so a message like "-v" is not read as a flag.
+    const say = args[0]?.toLowerCase() === 'scene' ? extractText(args, '--say') : undefined;
 
     if (hasFlag(args, '--version', '-v')) {
         console.log(getVersion());
@@ -54,6 +59,9 @@ function main(): void {
         case 'mood':
             handleMood(args);
             break;
+        case 'scene':
+            handleScene(args, say);
+            break;
         case 'list':
             handleList(args[0]);
             break;
@@ -66,9 +74,7 @@ function main(): void {
 
 function handleLog(args: string[]): void {
     const color = extractColor(args);
-    const char = extractOption(args, '--char');
-    const spacing = parseIntegerOption(args, '--spacing');
-    const scale = parseIntegerOption(args, '--scale');
+    const options = extractLogOptions(args);
     const text = args.join(' ');
 
     if (!text) {
@@ -76,11 +82,7 @@ function handleLog(args: string[]): void {
         process.exit(1);
     }
 
-    anyLog(text, color, {
-        ...(char ? { char } : {}),
-        ...(spacing !== undefined ? { spacing } : {}),
-        ...(scale !== undefined ? { scale } : {}),
-    });
+    anyLog(text, color, options);
 }
 
 function handleShape(args: string[]): void {
@@ -99,6 +101,25 @@ function handleMood(args: string[]): void {
     const color = extractColor(args);
     const name = resolveName(args.shift(), moods, 'mood', 'moods');
     anyMood(name as Mood, color);
+}
+
+function handleScene(args: string[], say?: string): void {
+    const color = extractColor(args);
+    const options = extractLogOptions(args);
+    const name = resolveName(args.shift(), animals, 'animal', 'animals').toLowerCase().trim();
+    const text = args.join(' ');
+
+    if (!animals.includes(name as Animal)) {
+        console.error(`Animal "${name}" not found. Try "any-pattern list animals".`);
+        process.exit(1);
+    }
+
+    if (!text) {
+        console.error('Please provide the banner text, e.g. any-pattern scene cat "Hello".');
+        process.exit(1);
+    }
+
+    anyScene(name as Animal, text, color, { ...options, ...(say ? { say } : {}) });
 }
 
 /**
@@ -168,6 +189,18 @@ function extractColor(args: string[]): ColorOption {
     return raw;
 }
 
+function extractLogOptions(args: string[]): LogOptions {
+    const char = extractOption(args, '--char');
+    const spacing = parseIntegerOption(args, '--spacing');
+    const scale = parseIntegerOption(args, '--scale');
+
+    return {
+        ...(char ? { char } : {}),
+        ...(spacing !== undefined ? { spacing } : {}),
+        ...(scale !== undefined ? { scale } : {}),
+    };
+}
+
 function extractOption(args: string[], ...flags: string[]): string | undefined {
     for (const flag of flags) {
         const index = args.indexOf(flag);
@@ -182,6 +215,19 @@ function extractOption(args: string[], ...flags: string[]): string | undefined {
         }
     }
     return undefined;
+}
+
+/** Like `extractOption`, but the value is free text and may start with "-". */
+function extractText(args: string[], flag: string): string | undefined {
+    const index = args.indexOf(flag);
+    if (index === -1) {
+        return undefined;
+    }
+    if (index + 1 >= args.length) {
+        console.error(`Flag "${flag}" requires a value.`);
+        process.exit(1);
+    }
+    return args.splice(index, 2)[1];
 }
 
 function extractBooleanFlag(args: string[], flag: string): boolean {
@@ -246,14 +292,17 @@ Commands:
   shape <name|random>   Render a shape pattern.
   animal <name|random>  Render an animal pattern.
   mood <name|random>    Render a mood pattern.
+  scene <animal|random> <text>
+                        Render an animal next to a text banner.
   list <type>           List available shapes, animals, moods, or colors.
 
 Options:
   --color, -c <color>   Set output color (default: white).
   --rainbow             Render with a rainbow gradient (overrides --color).
-  --char <char>         (log) Override the character used in the banner font.
-  --spacing <n>         (log) Adjust spacing between letters (default: 2).
-  --scale <n>           (log) Scale banner font (default: 1).
+  --say <message>       (scene) Show a message under the banner.
+  --char <char>         (log, scene) Override the character used in the banner font.
+  --spacing <n>         (log, scene) Adjust spacing between letters (default: 2).
+  --scale <n>           (log, scene) Scale banner font (default: 1).
   --list, -l <type>     List shapes, animals, moods, or colors from anywhere.
   --version, -v         Print the installed version.
   --help, -h            Show this message.
@@ -264,6 +313,7 @@ Examples:
   any-pattern shape heart --color redBright
   any-pattern animal random
   any-pattern mood cool --rainbow
+  any-pattern scene penguin "HI" --say "Ready!" --rainbow
   any-pattern list shapes`);
 }
 

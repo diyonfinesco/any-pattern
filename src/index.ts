@@ -2,6 +2,7 @@ import { moodPatterns } from "./anyMood";
 import { logPatterns } from "./anyLog";
 import { shapePatterns } from "./anyShape";
 import { animalPatterns } from "./anyAnimal";
+import { beside } from "./compose";
 import {
     Color,
     ColorOption,
@@ -101,6 +102,11 @@ export interface LogOptions {
     scale?: number;
 }
 
+export interface SceneOptions extends LogOptions {
+    /** A line of normal text shown under the banner. */
+    say?: string;
+}
+
 const DEFAULT_LOG_OPTIONS: Required<LogOptions> = {
     char: "*",
     spacing: 2,
@@ -112,7 +118,9 @@ function normalizeKey(input: string): string {
 }
 
 function getPattern(map: PatternMap, key: string): string[] | undefined {
-    return map[normalizeKey(key)];
+    const name = normalizeKey(key);
+    // Own keys only, so names like "constructor" are not found.
+    return Object.prototype.hasOwnProperty.call(map, name) ? map[name] : undefined;
 }
 
 function warn(kind: string, value: string): void {
@@ -180,6 +188,29 @@ export function renderMood(mood: Mood = "smiley", color?: ColorOption): string {
     return styleLines(pattern, color, { bold: false }).join("\n");
 }
 
+/**
+ * Build a scene string (an animal next to a banner) without printing it.
+ * @param animal The animal shown on the left.
+ * @param text The banner text shown on the right.
+ * @param options Banner options, plus `say` for a message under the banner.
+ * @param color Optional color/rainbow. Omit for plain, capturable output.
+ * @throws If the animal name is unknown.
+ */
+export function renderScene(
+    animal: Animal,
+    text: string,
+    options: SceneOptions = {},
+    color?: ColorOption
+): string {
+    const { say, ...logOptions } = options;
+    const right = renderLog(text, logOptions).split("\n");
+    if (say) {
+        right.push("", ...say.split("\n"));
+    }
+    const lines = beside(renderAnimal(animal).split("\n"), right);
+    return styleLines(lines, color, { bold: Boolean(color) }).join("\n");
+}
+
 /* ======================
  * Print API (renders to the console)
  * ====================== */
@@ -234,5 +265,26 @@ export function anyMood(mood: Mood = "smiley", color: ColorOption = DEFAULT_COLO
         console.log(renderMood(mood, color));
     } catch {
         warn("Mood", mood);
+    }
+}
+
+/**
+ * Prints an animal next to a text banner, like a welcome screen.
+ */
+export function anyScene(
+    animal: Animal,
+    text: string,
+    color: ColorOption = DEFAULT_COLOR,
+    options: SceneOptions = {}
+): void {
+    try {
+        console.log(renderScene(animal, text, options, color));
+        console.log();
+    } catch {
+        if (!getPattern(animalPatterns, String(animal))) {
+            warn("Animal", animal);
+        } else {
+            console.warn(`Something went wrong rendering the text "${text}".`);
+        }
     }
 }

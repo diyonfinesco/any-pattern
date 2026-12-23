@@ -96,8 +96,3 @@ export function renderPattern(text: string, options: RenderOptions = {}): string
 export function logPatterns(text: string, options: RenderOptions = {}): any {
     return renderPattern(text, options);
 }
-
-if (require.main === module) {
-    const input = process.argv.slice(2).join(" ") || "HELLO 2025";
-    logPatterns(input, { char: "*", spacing: 2, scale: 1 });
-}

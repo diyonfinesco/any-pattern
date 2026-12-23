@@ -5,7 +5,9 @@ import {
     anyShape,
     anyAnimal,
     anyMood,
+    anyScene,
     renderLog,
+    renderScene,
     renderShape,
 } from '../src/index';
 import { shapePatterns } from '../src/anyShape';
@@ -82,6 +84,31 @@ describe('print API', () => {
     it('anyMood warns on unknown mood', () => {
         anyMood('grumpy' as never, 'blue');
         expect(warns).toContain('⚠️ Mood "grumpy" not found.');
+    });
+
+    it('anyScene prints the scene then a trailing blank line', () => {
+        anyScene('cat', 'Hi', 'green', { say: 'Hello' });
+
+        expect(logs).toEqual([renderScene('cat', 'Hi', { say: 'Hello' }), '']);
+        expect(warns).toHaveLength(0);
+    });
+
+    it('anyScene warns on unknown animal', () => {
+        anyScene('dragon' as never, 'Hi');
+        expect(logs).toHaveLength(0);
+        expect(warns).toEqual(['⚠️ Animal "dragon" not found.']);
+    });
+
+    it('anyScene gives a friendly warning for odd input', () => {
+        anyScene('constructor' as never, 'Hi');
+        anyScene(undefined as never, 'Hi');
+        anyScene('cat', 'Hi', 'red', { spacing: -1 });
+        expect(logs).toHaveLength(0);
+        expect(warns).toEqual([
+            '⚠️ Animal "constructor" not found.',
+            '⚠️ Animal "undefined" not found.',
+            'Something went wrong rendering the text "Hi".',
+        ]);
     });
 
     it('rainbow color renders without warning', () => {
