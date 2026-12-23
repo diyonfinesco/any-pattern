@@ -114,6 +114,11 @@ describe('renderScene', () => {
 });
 
 describe('catalogue / type consistency', () => {
+    it('circle is solid and hollow circle is not', () => {
+        expect(renderShape('circle')).not.toBe(renderShape('hollow circle'));
+        expect(renderShape('circle')).not.toMatch(/\* +\*/);
+    });
+
     it('exposes every shape, animal, and mood key', () => {
         expect([...shapes].sort()).toEqual(Object.keys(shapePatterns).sort());
         expect([...animals].sort()).toEqual(Object.keys(animalPatterns).sort());

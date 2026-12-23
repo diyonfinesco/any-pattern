@@ -87,32 +87,27 @@ function handleLog(args: string[]): void {
 
 function handleShape(args: string[]): void {
     const color = extractColor(args);
-    const name = resolveName(args.shift(), shapes, 'shape', 'shapes');
+    const name = resolveName(takeName(args, shapes), shapes, 'shape', 'shapes');
     anyShape(name as Shape, color);
 }
 
 function handleAnimal(args: string[]): void {
     const color = extractColor(args);
-    const name = resolveName(args.shift(), animals, 'animal', 'animals');
+    const name = resolveName(takeName(args, animals), animals, 'animal', 'animals');
     anyAnimal(name as Animal, color);
 }
 
 function handleMood(args: string[]): void {
     const color = extractColor(args);
-    const name = resolveName(args.shift(), moods, 'mood', 'moods');
+    const name = resolveName(takeName(args, moods), moods, 'mood', 'moods');
     anyMood(name as Mood, color);
 }
 
 function handleScene(args: string[], say?: string): void {
     const color = extractColor(args);
     const options = extractLogOptions(args);
-    const name = resolveName(args.shift(), animals, 'animal', 'animals').toLowerCase().trim();
+    const name = resolveName(args.shift(), animals, 'animal', 'animals');
     const text = args.join(' ');
-
-    if (!animals.includes(name as Animal)) {
-        console.error(`Animal "${name}" not found. Try "any-pattern list animals".`);
-        process.exit(1);
-    }
 
     if (!text) {
         console.error('Please provide the banner text, e.g. any-pattern scene cat "Hello".');
@@ -123,8 +118,27 @@ function handleScene(args: string[], say?: string): void {
 }
 
 /**
+ * Finds the longest name at the start of the words before the first flag, so
+ * `shape hollow circle` needs no quotes. Extra words after a name are ignored.
+ */
+function takeName(args: string[], catalogue: string[]): string {
+    const end = args.findIndex((arg) => arg.startsWith('-'));
+    const words = args.slice(0, end === -1 ? args.length : end);
+
+    for (let count = words.length; count > 0; count--) {
+        const name = words.slice(0, count).join(' ').toLowerCase().trim();
+        if (name === 'random' || catalogue.includes(name)) {
+            return name;
+        }
+    }
+
+    return words.join(' ');
+}
+
+/**
  * Validates a positional name. Supports the literal `random`, which picks an
- * entry from the catalogue. Exits with a helpful message when missing.
+ * entry from the catalogue. Exits with a helpful message when the name is
+ * missing or unknown.
  */
 function resolveName(
     raw: string | undefined,
@@ -133,15 +147,22 @@ function resolveName(
     listKey: string
 ): string {
     if (!raw) {
-        console.error(`Please provide a ${kind} name (try "any-pattern list ${listKey}").`);
+        console.error(`Missing ${kind} name (try "any-pattern list ${listKey}").`);
         process.exit(1);
     }
 
-    if (raw.toLowerCase() === 'random') {
+    const name = raw.toLowerCase().trim();
+
+    if (name === 'random') {
         return catalogue[Math.floor(Math.random() * catalogue.length)];
     }
 
-    return raw;
+    if (!catalogue.includes(name)) {
+        console.error(`Unknown ${kind} "${raw}". Try "any-pattern list ${listKey}".`);
+        process.exit(1);
+    }
+
+    return name;
 }
 
 function handleList(target?: string): void {
